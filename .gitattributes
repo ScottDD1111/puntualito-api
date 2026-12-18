@@ -1,0 +1,50 @@
+# ============================================================
+# Normalizacion de line endings.
+#
+# Por que existe: el repo tenia line endings mezclados (163 archivos .cs en CRLF y 377
+# en LF) y sin este archivo. Consecuencia concreta: editar un archivo CRLF con una
+# herramienta que escribe LF producia un diff donde CADA linea aparecia como borrada y
+# agregada con texto identico. Dos veces en un dia: 42 lineas reales mostrando 1084, y
+# 19 mostrando 2037. Un diff asi esconde el cambio real y no se puede revisar.
+#
+# Se elige LF: es el default de .NET moderno y el CI corre en Linux.
+# ============================================================
+
+# Por defecto: git normaliza a LF en el repo y en el working tree.
+* text=auto eol=lf
+
+# Codigo y configuracion
+*.cs       text eol=lf diff=csharp
+*.csproj   text eol=lf
+*.sln      text eol=crlf
+*.props    text eol=lf
+*.targets  text eol=lf
+*.json     text eol=lf
+*.yml      text eol=lf
+*.yaml     text eol=lf
+*.md       text eol=lf
+*.sql      text eol=lf
+*.razor    text eol=lf
+*.cshtml   text eol=lf
+*.editorconfig text eol=lf
+
+# Scripts: el shell necesita LF o no arrancan. Los .ps1 y .cmd van en CRLF.
+*.sh   text eol=lf
+*.ps1  text eol=crlf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Binarios: que git no los toque ni intente diffearlos
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
+*.dll  binary
+*.exe  binary
+*.so   binary
+*.tflite binary
+*.apk  binary
+*.aab  binary

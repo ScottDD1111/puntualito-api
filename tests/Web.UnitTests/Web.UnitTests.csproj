@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>CleanArchitecture.Web.UnitTests</RootNamespace>
+        <AssemblyName>CleanArchitecture.Web.UnitTests</AssemblyName>
+    </PropertyGroup>
+
+    <!--
+      Tests del proyecto Web SIN base de datos y SIN Docker.
+
+      Por que existe: ni Application.UnitTests (que no referencia Web) ni
+      Application.FunctionalTests (que levanta Testcontainers para cualquier test del
+      ensamblado) servian para probar endpoint filters, middleware y el mapeo de
+      excepciones. Esas piezas quedaban sin cobertura automatizada.
+
+      Monta un host minimo en memoria con TestHost, que llega transitivamente desde
+      Microsoft.AspNetCore.Mvc.Testing (ya declarado en Directory.Packages.props, asi que
+      no agrega ningun paquete nuevo al repo).
+    -->
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="nunit" />
+        <PackageReference Include="NUnit.Analyzers">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="NUnit3TestAdapter" />
+        <PackageReference Include="FluentAssertions" />
+        <PackageReference Include="Moq" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Web\Web.csproj" />
+    </ItemGroup>
+
+</Project>

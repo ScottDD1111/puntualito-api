@@ -1,0 +1,51 @@
+ # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+  # More GitHub Actions for Azure: https://github.com/Azure/actions
+  name: Build and deploy ASP.Net Core app to Azure Web App - puntualito-backend
+  on:
+    push:
+      branches:
+        - develop
+    workflow_dispatch:
+  jobs:
+    build-and-deploy:
+      runs-on: ubuntu-latest
+      permissions:
+        id-token: write
+        contents: read
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Set up .NET Core
+          uses: actions/setup-dotnet@v4
+          with:
+            dotnet-version: '8.x'
+
+        - name: Build with dotnet
+          run: dotnet build --configuration Release
+
+        # Correr los tests ANTES de publicar: si fallan, el job falla y no se deploya.
+        # Solo las suites que no necesitan base de datos.
+        # Application.FunctionalTests usa Testcontainers (Docker + SQL Server) y
+        # Infrastructure.IntegrationTests no tiene ningun test todavia.
+        - name: Run unit tests
+          run: |
+            dotnet test tests/Application.UnitTests/Application.UnitTests.csproj --configuration Release --no-build
+            dotnet test tests/Domain.UnitTests/Domain.UnitTests.csproj --configuration Release --no-build
+            dotnet test tests/Web.UnitTests/Web.UnitTests.csproj --configuration Release --no-build
+
+        - name: dotnet publish
+          run: dotnet publish src/Web/Web.csproj -c Release -o ./publish
+
+        - name: Login to Azure
+          uses: azure/login@v2
+          with:
+            client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_501C966D8EE8497EB6A7319EB565A6BC }}
+            tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_A1AAED9A27AB4C9AB179BC93D258C217 }}
+            subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_574F2BB8969D4909BC819843D651910A }}
+
+        - name: Deploy to Azure Web App
+          uses: azure/webapps-deploy@v3
+          with:
+            app-name: 'puntualito-backend'
+            slot-name: 'Production'
+            package: ./publish
